@@ -32,6 +32,10 @@ contract MultiSig {
         confirmTransaction(txId);
     }
 
+    receive() external payable {
+        
+    }
+
     function getConfirmationsCount(uint256 transactionId) public view returns (uint256) {
         uint256 count = 0;
         for (uint256 i = 0; i < owners.length; i++) {
