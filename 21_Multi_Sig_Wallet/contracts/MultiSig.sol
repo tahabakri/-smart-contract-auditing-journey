@@ -33,7 +33,7 @@ contract MultiSig {
     }
 
     receive() external payable {
-        
+
     }
 
     function getConfirmationsCount(uint256 transactionId) public view returns (uint256) {
@@ -45,6 +45,13 @@ contract MultiSig {
         }
         return count;
     }
+
+    function isConfirmed(uint256 transactionId) public view returns (bool) {
+        uint256 count = getConfirmationsCount(transactionId);
+        return count >= required;
+    }
+
+
     
     function confirmTransaction(uint transactionId) public {
         // Assume the caller is not an owner.

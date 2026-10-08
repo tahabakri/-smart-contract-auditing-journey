@@ -6,7 +6,7 @@ describe('MultiSig', function () {
     let accounts;
     let _required = 2;
 
-    describe('Fallback Tests', function () {
+    describe('Confirmed Tests', function () {
         beforeEach(async () => {
             signers = await ethers.getSigners();
             accounts = signers.map(s => s.address);
@@ -15,12 +15,21 @@ describe('MultiSig', function () {
             await contract.waitForDeployment();
         });
 
-        it('should accept funds', async function () {
-            const value = ethers.parseEther("1");
-            const contractAddress = await contract.getAddress();
-            await signers[1].sendTransaction({ to: contractAddress, value });
-            const balance = await ethers.provider.getBalance(contractAddress);
-            assert.equal(balance.toString(), value.toString());
+        it('should return true if the required threshold is met for a transaction', async function () {
+            await contract.submitTransaction(accounts[1], 100);
+
+            await contract.connect(signers[1]).confirmTransaction(0);
+            const confirmed = await contract.isConfirmed(0);
+
+            assert.equal(confirmed, true);
+        });
+
+        it('should return false if the required threshold is not met for a transaction', async function () {
+            await contract.submitTransaction(accounts[1], 100);
+
+            let confirmed = await contract.isConfirmed(0);
+
+            assert.equal(confirmed, false);
         });
     });
 });
